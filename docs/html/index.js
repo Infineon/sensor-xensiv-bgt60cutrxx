@@ -40,7 +40,6 @@ var index =
       ] ]
     ] ],
     [ "BGT60CUTRxx frame acquisition", "index.html#autotoc_md31", null ],
-    [ "Linux kernel driver", "index.html#autotoc_md32", null ],
-    [ "Calibration matrix update", "index.html#autotoc_md33", null ],
-    [ "More information", "index.html#autotoc_md34", null ]
+    [ "Calibration matrix update", "index.html#autotoc_md32", null ],
+    [ "More information", "index.html#autotoc_md33", null ]
 ];

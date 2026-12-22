@@ -80,7 +80,8 @@ sensor-xensiv-bgt60cutrxx/
 │   ├── platform/
 │   │   └── mtb/                          # Reference PSOC 6(TM)/ModusToolbox(TM) implementation, add your platform-specific definitions here
 │   │       ├── xensiv_bgt60cutrxx_mtb.h
-│   │       └── xensiv_bgt60cutrxx_mtb.c
+│   │       ├── xensiv_bgt60cutrxx_mtb_hal.c
+│   │       └── xensiv_bgt60cutrxx_mtb_pdl.c
 │   │
 │   ├── motion_detector/
 │   │   ├── radar_motion_detection.h      # Motion detection API

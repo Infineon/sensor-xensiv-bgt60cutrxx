@@ -45,7 +45,6 @@ How to port the driver to other platforms is provided in [porting guide](docs/po
     - [Clutter localization and masking](#clutter-localization-and-masking)
       - [Clutter localization configuration](#clutter-localization-configuration)
   - [BGT60CUTRxx frame acquisition](#bgt60cutrxx-frame-acquisition)
-  - [Linux kernel driver](#linux-kernel-driver)
   - [Calibration matrix update](#calibration-matrix-update)
   - [More information](#more-information)
 
@@ -62,7 +61,6 @@ How to port the driver to other platforms is provided in [porting guide](docs/po
 - Raw frame data acquisition
 - SPI communication
 - Arduino platform support (see [porting guide](docs/porting-guide/SW-Porting-Guide-Arduino.md))
-- Linux kernel driver for Raspberry Pi and similar SBCs (not part of the release, but available on request)
 
 [View this README on GitHub.](https://github.com/Infineon/mtb-example-psoc6-cmos-radar-motion-detection)
 
@@ -526,10 +524,13 @@ The driver part of the library is divided into two modules. The radar-specific m
 - *xensiv_bgt60cutrxx.h*
 - *xensiv_bgt60cutrxx_regs.h*
   
-The second part is platform-specific implementation, which includes SPI communications and GPIO handling. The PSOC&trade; 6 implementation is provided with this library in following files:
+The second part is platform-specific implementation, which includes SPI communications and GPIO handling. The PSOC&trade; implementation is provided with this library in following files:
 
-- *xensiv_bgt60cutrxx_mtb.c*
-- *xensiv_bgt60cutrxx_mtb.h*
+- *xensiv_bgt60cutrxx_mtb.h*: the interface shared by both implementations
+- *xensiv_bgt60cutrxx_mtb_hal.c*: the implementation on the cyhal HAL, for example for PSOC&trade; 6
+- *xensiv_bgt60cutrxx_mtb_pdl.c*: the implementation on the PDL for devices built with `COMPONENT_MTB_HAL`, for example PSOC&trade; Edge
+
+Each implementation compiles only for its own platform, so both can stay in the build.
 
 ### Error codes
 
@@ -559,8 +560,9 @@ Two functions are provided for controlling the sensor power state at runtime:
 
 The library can be used in any platform excluding the following files from the project:
 
-- *xensiv_bgt60cutrxx_mtb.c*
 - *xensiv_bgt60cutrxx_mtb.h*
+- *xensiv_bgt60cutrxx_mtb_hal.c*
+- *xensiv_bgt60cutrxx_mtb_pdl.c*
 
 The library depends on platform-specific implementation of functions declared in *xensiv_bgt60cutrxx_platform.h*:
 
@@ -881,17 +883,15 @@ None of these functions print. Rendering a FIFO event is left to the application
 
 If `radar_fifo_read()` fails, its status code is returned unchanged and the FIFO threshold event flag is left pending, so the unread frame is not acknowledged.
 
-## Linux kernel driver
-
-A Linux kernel driver for the BGT60CUTRxx sensor is provided in the `platform/linux-kernel/` folder. It targets Raspberry Pi and similar SBCs and exposes the sensor via a standard Linux SPI character device. The kernel module includes a fixed-point implementation of the full algorithm chain (motion detection, clustering, clutter localization, and convergence) so that the driver can run without floating-point hardware. A device tree overlay, build instructions, and Python utility scripts for reading targets and streaming data over a WebSocket are also included.
-
-For detailed build and usage instructions, see `platform/linux-kernel/README.md` (available on request, not part of the release).
-
 ## Calibration matrix update
 
 Imperfections from the transmitter (TX) to receiver (RX) path on antenna side, especially for antenna in package, have a non-negligible impact on the phase information. Furthermore, reflections coming from very short distances like housings or covers of the radar sensor have an influence on the phase. To compensate such impacts, it is inevitable to apply a calibration matrix prior to the angle calculation. The calibration parameters are specific to the hardware and are provided by Infineon.
 
 Two calibration matrices are available, typically one for H-Plane (**MD_CAL_MAT_H**)and one for E-Plane (**MD_CAL_MAT_E**) with one complex value for each element in the format Q0.15 (1 sign bit, 0 integer bit, 15 fractional bits). The dimensions of each matrix is 2 x 3, representing one dimension for the calibrated signals A, B and one dimension for the receiving antennas 𝑅𝑋1 to 𝑅𝑋3, respectively. Calibration coefficients inside the matrix can be adjusted to choose the desired two receiver channels for Angle Calculation.
+
+![BGT60CUTR13AIP pin out in bottom view (left) and antenna numbers assignment in top view (right)](docs/html/antenna_positions.png)
+
+In the top view, RX3 sits above RX1 and RX2 sits to the right of RX1: RX1 and RX3 span the E-plane, RX1 and RX2 the H-plane. Which of the two planes gives azimuth and which gives elevation depends on how the board is mounted.
 
 The calibration for H-Plane is defined as:
 

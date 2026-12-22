@@ -41,7 +41,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
                             <td id="projectlogo"><img alt="Logo" src="logo.png"  /></td>
                             <td id="projectalign">
                                 <div id="projectname">sensor-xensiv-bgt60cutrxx<span
-                                        id="projectnumber">&#160;1.1.7</span>
+                                        id="projectnumber">&#160;2.0.1</span>
                                 </div>
                             </td>
                         </tr>
@@ -144,7 +144,6 @@ Features</h1>
 <li>Raw frame data acquisition</li>
 <li>SPI communication</li>
 <li>Arduino platform support (see <a class="el" href="md_docs_2porting-guide_2SW-Porting-Guide-Arduino.html" title="XENSIV&trade; BGT60CUTRxx radar sensor driver porting guide">porting guide</a>)</li>
-<li>Linux kernel driver for Raspberry Pi and similar SBCs (not part of the release, but available on request)</li>
 </ul>
 <p><a href="https://github.com/Infineon/mtb-example-psoc6-cmos-radar-motion-detection">View this README on GitHub.</a></p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
@@ -555,11 +554,13 @@ BGT60CUTRxx driver functions</h1>
 <li><em>xensiv_bgt60cutrxx.h</em></li>
 <li><em>xensiv_bgt60cutrxx_regs.h</em></li>
 </ul>
-<p>The second part is platform-specific implementation, which includes SPI communications and GPIO handling. The PSOC&trade; 6 implementation is provided with this library in following files:</p>
+<p>The second part is platform-specific implementation, which includes SPI communications and GPIO handling. The PSOC&trade; implementation is provided with this library in following files:</p>
 <ul>
-<li><em>xensiv_bgt60cutrxx_mtb.c</em></li>
-<li><em>xensiv_bgt60cutrxx_mtb.h</em></li>
+<li><em>xensiv_bgt60cutrxx_mtb.h</em>: the interface shared by both implementations</li>
+<li><em>xensiv_bgt60cutrxx_mtb_hal.c</em>: the implementation on the cyhal HAL, for example for PSOC&trade; 6</li>
+<li><em>xensiv_bgt60cutrxx_mtb_pdl.c</em>: the implementation on the PDL for devices built with <span class="tt">COMPONENT_MTB_HAL</span>, for example PSOC&trade; Edge</li>
 </ul>
+<p>Each implementation compiles only for its own platform, so both can stay in the build.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Error codes</h2>
 <p>All driver functions return <span class="tt">int32_t</span>. A return value of <span class="tt">0</span> (<span class="tt">XENSIV_BGT60CUTRXX_STATUS_OK</span>) indicates success. All error codes are <b>negative integers</b>:</p>
@@ -597,8 +598,9 @@ Power management API</h2>
 Using the library with another platform</h2>
 <p>The library can be used in any platform excluding the following files from the project:</p>
 <ul>
-<li><em>xensiv_bgt60cutrxx_mtb.c</em></li>
 <li><em>xensiv_bgt60cutrxx_mtb.h</em></li>
+<li><em>xensiv_bgt60cutrxx_mtb_hal.c</em></li>
+<li><em>xensiv_bgt60cutrxx_mtb_pdl.c</em></li>
 </ul>
 <p>The library depends on platform-specific implementation of functions declared in <em>xensiv_bgt60cutrxx_platform.h</em>:</p>
 <div class="fragment"><div class="line"><span class="comment">/* Platform-specific function that sets the output value of the RST pin. */</span></div>
@@ -950,13 +952,14 @@ BGT60CUTRxx frame acquisition</h1>
 <p>None of these functions print. Rendering a FIFO event is left to the application, so the driver stays usable on targets without a console.</p>
 <p>If <span class="tt">radar_fifo_read()</span> fails, its status code is returned unchanged and the FIFO threshold event flag is left pending, so the unread frame is not acknowledged.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
-Linux kernel driver</h1>
-<p>A Linux kernel driver for the BGT60CUTRxx sensor is provided in the <span class="tt">platform/linux-kernel/</span> folder. It targets Raspberry Pi and similar SBCs and exposes the sensor via a standard Linux SPI character device. The kernel module includes a fixed-point implementation of the full algorithm chain (motion detection, clustering, clutter localization, and convergence) so that the driver can run without floating-point hardware. A device tree overlay, build instructions, and Python utility scripts for reading targets and streaming data over a WebSocket are also included.</p>
-<p>For detailed build and usage instructions, see <span class="tt">platform/linux-kernel/README.md</span> (available on request, not part of the release).</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
 Calibration matrix update</h1>
 <p>Imperfections from the transmitter (TX) to receiver (RX) path on antenna side, especially for antenna in package, have a non-negligible impact on the phase information. Furthermore, reflections coming from very short distances like housings or covers of the radar sensor have an influence on the phase. To compensate such impacts, it is inevitable to apply a calibration matrix prior to the angle calculation. The calibration parameters are specific to the hardware and are provided by Infineon.</p>
 <p>Two calibration matrices are available, typically one for H-Plane (<b>MD_CAL_MAT_H</b>)and one for E-Plane (<b>MD_CAL_MAT_E</b>) with one complex value for each element in the format Q0.15 (1 sign bit, 0 integer bit, 15 fractional bits). The dimensions of each matrix is 2 x 3, representing one dimension for the calibrated signals A, B and one dimension for the receiving antennas 𝑅𝑋1 to 𝑅𝑋3, respectively. Calibration coefficients inside the matrix can be adjusted to choose the desired two receiver channels for Angle Calculation.</p>
+<div class="image">
+<img src="antenna_positions.png" alt=""/>
+<div class="caption">
+BGT60CUTR13AIP pin out in bottom view (left) and antenna numbers assignment in top view (right)</div></div>
+    <p>In the top view, RX3 sits above RX1 and RX2 sits to the right of RX1: RX1 and RX3 span the E-plane, RX1 and RX2 the H-plane. Which of the two planes gives azimuth and which gives elevation depends on how the board is mounted.</p>
 <p>The calibration for H-Plane is defined as:</p>
 <p class="formulaDsp">
 \[\begin{bmatrix} A \\ B \end{bmatrix} = \begin{bmatrix} H_{11} &amp; H_{12} &amp; H_{13} \\ H_{21} &amp; H_{22} &amp; H_{23} \end{bmatrix} \cdot \begin{bmatrix} RX_1 \\ RX_2 \\ RX_3 \end{bmatrix}\]
@@ -1051,7 +1054,7 @@ Calibration matrix update</h1>
 <div class="line">disp(&#39;E-plane calibration register values (Q0.15 hex):&#39;)</div>
 <div class="line">disp(e_cal_q015.hex)</div>
 <div class="line">disp(&#39;-----&#39;)</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
 More information</h1>
 <ul>
 <li><a href="https://github.com/Infineon/sensor-xensiv-bgt60cutrxx/blob/master/docs/api_reference_manual.html">API reference guide</a></li>

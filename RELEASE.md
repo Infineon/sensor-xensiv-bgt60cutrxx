@@ -15,6 +15,20 @@ This library provides functions for interfacing with the XENSIV&trade; BGT60CUTR
 
 ## What Changed?
 
+### Unreleased
+
+#### Change
+- **Artery platform**: renamed the platform backend directory, source/header files, and associated API symbols to use the full AT32F403A microcontroller identifier
+
+### 2.0.0
+
+#### Add
+- First preliminary PSoC Edge support in the ModusToolbox platform layer
+
+#### Change
+- Driver documentation now shows the antenna positions beside the calibration matrices and identifies the RX antenna pairs for the E- and H-planes
+- SPI protocol diagrams are visible in both light and dark themes
+
 ### 1.1.7
 
 #### Add

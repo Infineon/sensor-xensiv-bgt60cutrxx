@@ -1,4 +1,6 @@
 ./platform/linux
 ./platform/linux-kernel
+./platform/armino
+./platform/psoc4
 ./test
 ./production

@@ -41,7 +41,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
                             <td id="projectlogo"><img alt="Logo" src="logo.png"  /></td>
                             <td id="projectalign">
                                 <div id="projectname">sensor-xensiv-bgt60cutrxx<span
-                                        id="projectnumber">&#160;1.1.7</span>
+                                        id="projectnumber">&#160;2.0.1</span>
                                 </div>
                             </td>
                         </tr>
@@ -127,17 +127,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2porti
   <div class="headertitle"><div class="title">XENSIV&trade; BGT60CUTRxx radar sensor driver porting guide </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md36"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md35"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
 XMC&trade; XMC1400 Arduino Kit edition</h1>
 <p><b>Version:</b> 1.1 <br  />
  <b>Date:</b> March 2026 <br  />
  <b>Author:</b> Infineon Technologies AG <br  />
  <b>Target platform:</b> KIT_XMC1400_ARDUINO kit with XMC-for-Arduino Core and XENSIV&trade; Sensor Shield with BGT60CUTRxx radar sensor</p>
 <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md39"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md38"></a>
 Introduction</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md40"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md39"></a>
 Scope</h2>
 <p>This porting guide provides embedded developers with comprehensive instructions for adapting the Infineon XENSIV&trade; BGT60CUTRxx 60 GHz radar sensor driver to the <b>KIT_XMC1400_ARDUINO</b> evaluation board using the <b>XMC-for-Arduino</b> ecosystem. Additionally, the guide provides the snippet to showcase the porting of <b>motion detection</b> code example in combination with radar sensor's on-chip capabilities.</p>
 <p>The driver follows a layered architecture that separates platform-independent logic from hardware-specific implementations, enabling straightforward porting to the Arduino environment.</p>
@@ -154,7 +154,7 @@ Scope</h2>
 <li><b>Sensor daughter board:</b> XENSIV&trade; Sensor Shield with <b>BGT60CUTR13AIP</b> radar sensor <img src="xensiv_sensor_shield.png" alt="" class="inline"/></li>
 <li><b>Development environment:</b> Arduino IDE 2.0+ with XMC-for-Arduino Core (v4.0.0+)</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md41"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md40"></a>
 Driver architecture overview</h2>
 <p>The BGT60CUTRxx driver is designed with portability using a <b>Hardware Abstraction Layer (HAL)</b> pattern.</p>
 <p><b>Table 1. HAL pattern</b></p>
@@ -182,7 +182,7 @@ Driver architecture overview</h2>
 <li>Support for 40 MHz and 80 MHz external crystal frequencies</li>
 <li>I/O voltage level configuration (1.2 V/1.8 V)</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md42"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md41"></a>
 Driver package file structure</h2>
 <div class="fragment"><div class="line">sensor-xensiv-bgt60cutrxx/</div>
 <div class="line">├── x.x.x/</div>
@@ -197,7 +197,8 @@ Driver package file structure</h2>
 <div class="line">│   ├── platform/</div>
 <div class="line">│   │   └── mtb/                          # Reference PSOC 6(TM)/ModusToolbox(TM) implementation, add your platform-specific definitions here</div>
 <div class="line">│   │       ├── xensiv_bgt60cutrxx_mtb.h</div>
-<div class="line">│   │       └── xensiv_bgt60cutrxx_mtb.c</div>
+<div class="line">│   │       ├── xensiv_bgt60cutrxx_mtb_hal.c</div>
+<div class="line">│   │       └── xensiv_bgt60cutrxx_mtb_pdl.c</div>
 <div class="line">│   │</div>
 <div class="line">│   ├── motion_detector/</div>
 <div class="line">│   │   ├── radar_motion_detection.h      # Motion detection API</div>
@@ -213,11 +214,11 @@ Driver package file structure</h2>
 <div class="line">│       ├── radar_fifo_read.h             # FIFO read utilities</div>
 <div class="line">│       └── radar_fifo_read.c</div>
 </div><!-- fragment --><hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
 Porting checklists</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
 Hardware requirements</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
 Essential hardware connections</h3>
 <p><b>Table 2. Hardware connections</b></p>
 <table class="markdownTable">
@@ -251,7 +252,7 @@ Essential hardware connections</h3>
 <blockquote class="doxtable">
 <p>⚠️ <b>Note:</b> In <b>Table 2</b>, the interrupt marked as optional because polling can be used as an alternative; however, this example uses a hardware interrupt. </p>
 </blockquote>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
 Power supply requirements</h3>
 <p><b>Table 3. Power supply requirements</b></p>
 <table class="markdownTable">
@@ -268,12 +269,12 @@ Power supply requirements</h3>
 </table>
 <p><br  />
 </p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
 SPI configuration requirements</h2>
 <blockquote class="doxtable">
 <p>⚠️ <b>CRITICAL:</b> The BGT60CUTRxx radar sensor mandates a specific SPI configuration for correct configuration. </p>
 </blockquote>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
 SPI parameters</h3>
 <p><b>Table 4. SPI parameters</b></p>
 <table class="markdownTable">
@@ -299,7 +300,7 @@ SPI parameters</h3>
 <blockquote class="doxtable">
 <p><b>Note</b>: ⚠️ The driver is designed for 16‑bit SPI transfers; however, platforms that implement 8‑bit transfers can still achieve correct read and write operations by adhering to the required command sequence. </p>
 </blockquote>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
 GPIO requirements</h2>
 <p><b>Table 5. GPIO requirements</b></p>
 <table class="markdownTable">
@@ -320,9 +321,9 @@ GPIO requirements</h2>
 </table>
 <p><br  />
 </p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
 Software prerequisites</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
 Required tools</h3>
 <ul>
 <li><b>Arduino IDE:</b> Version 2.0 or later</li>
@@ -330,19 +331,19 @@ Required tools</h3>
 <li><b>SEGGER J-Link:</b> Latest version for programming/debugging</li>
 <li><b>Python 3.x:</b> With <span class="tt">pyserial</span> package installed</li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md53"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
 Required standard libraries</h3>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;stdint.h&gt;</span>   <span class="comment">// uint8_t, uint16_t, uint32_t, int32_t</span></div>
 <div class="line"><span class="preprocessor">#include &lt;stdbool.h&gt;</span>  <span class="comment">// bool, true, false</span></div>
 <div class="line"><span class="preprocessor">#include &lt;stddef.h&gt;</span>   <span class="comment">// NULL, size_t</span></div>
 <div class="line"><span class="preprocessor">#include &lt;SPI.h&gt;</span>      <span class="comment">// Arduino SPI library</span></div>
 </div><!-- fragment --> <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md55"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md54"></a>
 Driver architecture</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md56"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md55"></a>
 Platform-independent layer</h2>
 <p>The core driver (<span class="tt">xensiv_bgt60cutrxx.c</span>) provides all radar control functionality:</p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md57"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md56"></a>
 Main data structure</h3>
 <div class="fragment"><div class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span></div>
 <div class="line">{</div>
@@ -353,7 +354,7 @@ Main data structure</h3>
 <div class="line">    xensiv_bgt60cutrxx_clk_t clk_freq_xtal;   <span class="comment">// Crystal frequency (40/80 MHz)</span></div>
 <div class="line">    xensiv_bgt60cutrxx_io_level_t io_level;   <span class="comment">// IO voltage level (1.2 V/1.8 V)</span></div>
 <div class="line">} xensiv_bgt60cutrxx_t;</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md58"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md57"></a>
 Core API functions</h3>
 <p><b>Table 6. Core API functions</b></p>
 <table class="markdownTable">
@@ -384,7 +385,7 @@ Core API functions</h3>
 </table>
 <p><br  />
 </p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md59"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md58"></a>
 Status codes</h3>
 <div class="fragment"><div class="line"><span class="preprocessor">#define XENSIV_BGT60CUTRXX_STATUS_OK                    (0)</span></div>
 <div class="line"><span class="preprocessor">#define XENSIV_BGT60CUTRXX_STATUS_INVALID_POINTER       (-1)</span></div>
@@ -394,7 +395,7 @@ Status codes</h3>
 <div class="line"><span class="preprocessor">#define XENSIV_BGT60CUTRXX_STATUS_DEV_ERROR             (-5)</span></div>
 <div class="line"><span class="preprocessor">#define XENSIV_BGT60CUTRXX_STATUS_TIMEOUT_ERROR         (-6)</span></div>
 <div class="line"><span class="preprocessor">#define XENSIV_BGT60CUTRXX_STATUS_ADC_CALIBRATION_ERROR (-7)</span></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md60"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md59"></a>
 Platform-dependent Hardware Abstraction Layer (HAL)</h2>
 <p>Implement these six functions declared in <span class="tt">xensiv_bgt60cutrxx_platform.h</span>:</p>
 <div class="fragment"><div class="line"><span class="comment">// Delays functions</span></div>
@@ -413,7 +414,7 @@ Platform-dependent Hardware Abstraction Layer (HAL)</h2>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Debug assertion</span></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_assert(<span class="keywordtype">bool</span> expr);</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md61"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md60"></a>
 Block diagram</h2>
 <div class="fragment"><div class="line">┌─────────────────────────────────────────────────────────────────────────────┐</div>
 <div class="line">│                           APPLICATION LAYER                                 │</div>
@@ -481,9 +482,9 @@ Block diagram</h2>
 <div class="line">│  └─────────────────────────────────────────────────────────────────────┘    │</div>
 <div class="line">└─────────────────────────────────────────────────────────────────────────────┘</div>
 </div><!-- fragment --><hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md63"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md62"></a>
 Hardware interface specifications</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md64"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md63"></a>
 SPI bus timing diagram</h2>
 <p>The BGT60CUTRxx radar sensor uses 16-bit SPI transfers with LSB-first bit ordering:</p>
 <div class="fragment"><div class="line">CS</div>
@@ -501,7 +502,7 @@ SPI bus timing diagram</h2>
 <div class="line"> </div>
 <div class="line">MISO ────┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼──┼─────</div>
 <div class="line">         │D0│D1│D2│D3│D4│D5│D6│D7│D8│D9│D10│D11│D12│D13│D14│D15│</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md65"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md64"></a>
 SPI protocol format</h3>
 <p><b>Write operation (4 words = 64 bits):</b> </p><div class="fragment"><div class="line">Word 0: [WR_BIT | ADDR[7:0] &lt;&lt; 8]  (WR_BIT = 1)</div>
 <div class="line">Word 1: [ADDR[15:8]]</div>
@@ -513,9 +514,9 @@ SPI protocol format</h3>
 <div class="line">Response:</div>
 <div class="line">  Word 0: [DATA[15:0]]</div>
 <div class="line">  Word 1: [DATA[31:16]]</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md66"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md65"></a>
 Chip-level pin connections</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md67"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md66"></a>
 BGT60CUTRxx Shield to XMC1400 Arduino Kit connection diagram</h3>
 <div class="fragment"><div class="line">KIT_XMC1400_ARDUINO                XENSIV(TM) Sensor Shield with BGT60CUTR13AIP</div>
 <div class="line">┌───────────────────┐                    ┌───────────────────┐</div>
@@ -550,7 +551,7 @@ BGT60CUTRxx Shield to XMC1400 Arduino Kit connection diagram</h3>
 <li>SEL, SEL0, and DIO2 are shield-specific</li>
 <li>As the XMC1400 Arduino kit does not allow interrupt registration on analog pin <b>A1</b>, the interrupt from pin A1 is externally routed to digital pin <b>D3</b>, where IRQ is registered</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md68"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md67"></a>
 Reset timing requirements</h2>
 <div class="fragment"><div class="line">RST ────┌                                                             ┌────</div>
 <div class="line">        │                                                             │</div>
@@ -566,26 +567,26 @@ Reset timing requirements</h2>
 <li>Waits for device to initialize (~1 ms for clock setup)</li>
 </ol>
 <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md69"></a>
 Platform abstraction layer implementation</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
 Required functions</h2>
 <p>Create a new source file (e.g., <span class="tt">xensiv_bgt60cutrxx_platform_arduino.cpp</span>) implementing all platform functions.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
 Function specifications</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
 Delay functions</h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_delay(uint32_t ms);</div>
 <div class="line"></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_delay_us(uint32_t us);</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
 GPIO control functions</h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_rst_set(<span class="keyword">const</span> <span class="keywordtype">void</span>* iface, <span class="keywordtype">bool</span> val);</div>
 <div class="line"></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_spi_cs_set(<span class="keyword">const</span> <span class="keywordtype">void</span>* iface, <span class="keywordtype">bool</span> val);</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md75"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
 SPI transfer functions</h3>
 <div class="fragment"><div class="line"></div>
 <div class="line">int32_t xensiv_bgt60cutrxx_platform_spi_transfer16(<span class="keywordtype">void</span>* iface,</div>
@@ -593,14 +594,14 @@ SPI transfer functions</h3>
 <div class="line"></div>
 <div class="line">int32_t xensiv_bgt60cutrxx_platform_spi_read_block(<span class="keywordtype">void</span>* iface,</div>
 <div class="line">    <span class="keyword">const</span> uint16_t* txd, uint16_t* rxd, uint32_t len);</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md76"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md75"></a>
 Assert function</h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"><span class="keywordtype">void</span> xensiv_bgt60cutrxx_platform_assert(<span class="keywordtype">bool</span> expr);</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md77"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md76"></a>
 XMC1400 Arduino porting example</h1>
 <p>This section demonstrates how platform-dependent code is integrated with the required software driver interfaces. After <a class="el" href="#platform-implementation-files" title="Platform implementation files">Platform implementation files</a> integration, <a class="el" href="#motion-detection-application" title="Motion detection application">Motion detection application</a> shows the porting of the <b>motion detection</b> code example that utilizes on-chip capabilities of radar sensor. The code example shows how to use the software driver interfaces to detect the sensor on the bus, configure it for a given use case, and initiate data sampling.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md78"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md77"></a>
 Hardware setup</h2>
 <p><b>Board information:</b></p><ul>
 <li><b>MCU:</b> XMC1402 (Arm&reg; Cortex&reg;-M0, 48 MHz)</li>
@@ -610,7 +611,7 @@ Hardware setup</h2>
 <blockquote class="doxtable">
 <p>⚠️ <b>Important Errata:</b> On the KIT_XMC1400_ARDUINO, pins <span class="tt">P1.4</span> and <span class="tt">P0.5</span> are swapped on the board and are not consistent with the silkscreen. As a result, interrupt 0 <span class="tt">INT0</span> occurs as Arduino pin <span class="tt">25</span> and interrupt 1 <span class="tt">INT1</span> is located at Arduino pin <span class="tt">3</span>. See the <a href="https://xmc-arduino.readthedocs.io/en/latest/hw-platforms.html">XMC-for-Arduino documentation</a> for the correct pinout diagram. </p>
 </blockquote>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md79"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md78"></a>
 Pin mapping</h2>
 <p>Based on the XENSIV&trade; Radar Shield and XMC1400 Arduino Kit routing:</p>
 <p><b>Table 7. Pin mapping</b></p>
@@ -640,7 +641,7 @@ Pin mapping</h2>
 </p>
 <h2 class="doxsection"><a class="anchor" id="platform-implementation-files"></a>
 Platform implementation files</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md80"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md79"></a>
 File: <span class="tt">xensiv_bgt60cutrxx_platform_arduino.h</span></h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
@@ -699,7 +700,7 @@ File: <span class="tt">xensiv_bgt60cutrxx_platform_arduino.h</span></h3>
 <div class="line">    uint32_t register_list_len);</div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#endif </span><span class="comment">/* XENSIV_BGT60CUTRXX_PLATFORM_ARDUINO_H_ */</span><span class="preprocessor"></span></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md81"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md80"></a>
 File: <span class="tt">xensiv_bgt60cutrxx_platform_arduino.cpp</span></h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
@@ -902,7 +903,7 @@ File: <span class="tt">xensiv_bgt60cutrxx_platform_arduino.cpp</span></h3>
 <div class="line">}</div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="motion-detection-application"></a>
 Motion detection application</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md82"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md81"></a>
 File: <span class="tt">radar_motion_detection.ino</span></h3>
 <div class="fragment"><div class="line"></div>
 <div class="line"> </div>
@@ -1171,11 +1172,11 @@ File: <span class="tt">radar_motion_detection.ino</span></h3>
 <div class="line">    delay(LOOP_DELAY_MS);</div>
 <div class="line">}</div>
 </div><!-- fragment --> <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md84"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md83"></a>
 Build and run instructions</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md85"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md84"></a>
 Arduino IDE setup</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md86"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md85"></a>
 Prerequisites</h3>
 <ol type="1">
 <li><b>Install Arduino IDE 2.0+</b><ul>
@@ -1252,7 +1253,7 @@ Prerequisites</h3>
 </ul>
 </li>
 </ol>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md87"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md86"></a>
 Project structure</h2>
 <p>Create the following folder structure in your Arduino sketch folder:</p>
 <div class="fragment"><div class="line">radar_motion_detection/</div>
@@ -1264,7 +1265,7 @@ Project structure</h2>
 </div><!-- fragment --> <blockquote class="doxtable">
 <p><b>Note:</b> <span class="tt">indoor_motion_low_power.h</span> is a generated radar sensor configuration file provided as part of the motion detection code example in the Infineon ModusToolbox&trade; release. </p>
 </blockquote>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md88"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md87"></a>
 Building and uploading</h2>
 <ol type="1">
 <li><b>Connect hardware</b><ul>
@@ -1295,9 +1296,9 @@ Building and uploading</h2>
 </li>
 </ol>
 <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md90"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md89"></a>
 Testing and validation</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md90"></a>
 Basic connectivity test</h2>
 <div class="fragment"><div class="line">int32_t test_radar_connectivity(xensiv_bgt60cutrxx_t* dev)</div>
 <div class="line">{</div>
@@ -1319,7 +1320,7 @@ Basic connectivity test</h2>
 <div class="line"> </div>
 <div class="line">    <span class="keywordflow">return</span> XENSIV_BGT60CUTRXX_STATUS_OK;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
 Device ID verification</h2>
 <div class="fragment"><div class="line">int32_t test_device_id(xensiv_bgt60cutrxx_t* dev)</div>
 <div class="line">{</div>
@@ -1340,7 +1341,7 @@ Device ID verification</h2>
 <div class="line">    }</div>
 <div class="line"> </div>
 <div class="line">}</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
 ADC calibration test</h2>
 <div class="fragment"><div class="line">int32_t test_adc_calibration(xensiv_bgt60cutrxx_t* dev)</div>
 <div class="line">{</div>
@@ -1361,9 +1362,9 @@ ADC calibration test</h2>
 <div class="line">    <span class="keywordflow">return</span> XENSIV_BGT60CUTRXX_STATUS_OK;</div>
 <div class="line">}</div>
 </div><!-- fragment --><hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md95"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md94"></a>
 Troubleshooting</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md96"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md95"></a>
 Common issues and solutions</h2>
 <p><b>Table 8. Troubleshooting</b></p>
 <table class="markdownTable">
@@ -1384,7 +1385,7 @@ Common issues and solutions</h2>
 </table>
 <p><br  />
 </p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md96"></a>
 Debug checklist</h2>
 <ol type="1">
 <li><b>SPI communication</b><ul class="check">
@@ -1434,15 +1435,15 @@ Debug checklist</h2>
 </ul>
 </li>
 </ol>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
 Enabling debug output</h2>
 <p>Add the following define before including driver headers to enable debug prints:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#define DEBUG_PRINT_ENABLE</span></div>
 <div class="line"><span class="preprocessor">#include &quot;xensiv_bgt60cutrxx_platform.h&quot;</span></div>
 </div><!-- fragment --><hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md99"></a>
 References</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
 Documentation</h2>
 <ul>
 <li><a href="https://www.infineon.com/products/sensor/radar-sensors/radar-sensors-for-iot/60ghz-radar">XENSIV&trade; BGT60CUTRxx datasheet</a></li>
@@ -1450,7 +1451,7 @@ Documentation</h2>
 <li><a href="https://xmc-arduino.readthedocs.io/en/latest/">XMC-for-Arduino Documentation</a></li>
 <li><a href="https://github.com/Infineon/XMC-for-Arduino">XMC-for-Arduino GitHub Repository</a></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
 Related-software</h2>
 <ul>
 <li><a href="https://www.arduino.cc/en/software">Arduino IDE</a></li>
@@ -1458,7 +1459,7 @@ Related-software</h2>
 <li><a href="https://www.infineon.com/modustoolbox">ModusToolbox&amp;trade</a> (Reference implementation platform)</li>
 </ul>
 <hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
 Appendix A: Register configuration example</h1>
 <p>The radar configuration is typically generated using Infineon radar configuration tools and a minimal example structure as follows:</p>
 <div class="fragment"><div class="line"><span class="comment">// radar_config/indoor_motion_low_power.h</span></div>
@@ -1497,7 +1498,7 @@ Appendix A: Register configuration example</h1>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#endif </span><span class="comment">/* INDOOR_MOTION_LOW_POWER_H_ */</span><span class="preprocessor"></span></div>
 </div><!-- fragment --><hr  />
-<h1 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
 Appendix B: Quick start checklist</h1>
 <ul class="check">
 <li class="unchecked">Install Arduino IDE 2.0+</li>
